@@ -32,7 +32,7 @@ RELEASE_DATE = dt.date(2025, 8, 17)  # コミックマーケット106 頒布日
 # 毎日実行しても「今日が投稿日でなければ何もしない」ので、状態ファイルは不要。
 START_DATE = dt.date(2026, 11, 27)
 INTERVAL_MIN = 1
-INTERVAL_MAX = 28
+INTERVAL_MAX = 1
 # 投稿日の並びを変えたいときはこの値（または環境変数 INTERVAL_SEED）を変える
 INTERVAL_SEED = os.environ.get("INTERVAL_SEED", "kinjoukyou")
 
