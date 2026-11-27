@@ -1,0 +1,24 @@
+name: daily-fake-patch
+
+on:
+  schedule:
+    - cron: "7 0 * * *"   # 毎日 09:07 JST（UTC 00:07）に起動、投稿日だけ投稿
+  workflow_dispatch:       # Actionsタブの「Run workflow」ボタンで即実行
+    inputs:
+      mode:
+        description: "test=【テスト】付きで毎回違う内容 / force=今日の本番内容をそのまま投稿"
+        type: choice
+        options: [test, force]
+        default: test
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python fake_patch.py ${{ github.event_name == 'workflow_dispatch' && format('--{0}', inputs.mode) || '' }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
