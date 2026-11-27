@@ -6,9 +6,9 @@ on:
   workflow_dispatch:       # Actionsタブの「Run workflow」ボタンで即実行
     inputs:
       mode:
-        description: "test=【テスト】付きで毎回違う内容 / force=今日の本番内容をそのまま投稿"
+        description: "test=【テスト】投稿 / force=今日の本番内容を投稿 / schedule=投稿予定を表示するだけ"
         type: choice
-        options: [test, force]
+        options: [test, force, schedule]
         default: test
 
 jobs:
@@ -19,6 +19,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python fake_patch.py ${{ github.event_name == 'workflow_dispatch' && format('--{0}', inputs.mode) || '' }}
+      - run: python fake_patch.py ${{ github.event_name != 'workflow_dispatch' && '' || inputs.mode == 'schedule' && '--schedule 10' || format('--{0}', inputs.mode) }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
