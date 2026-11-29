@@ -19,6 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python fake_patch.py ${{ github.event_name != 'workflow_dispatch' && '' || inputs.mode == 'schedule' && '--schedule 10' || format('--{0}', inputs.mode) }}
+      - name: Run fake_patch.py
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$EVENT" != "workflow_dispatch" ]; then
+            python fake_patch.py                 # 毎日の自動実行
+          elif [ "$MODE" = "schedule" ]; then
+            python fake_patch.py --schedule 10   # 予定を表示するだけ
+          else
+            python fake_patch.py --"$MODE"       # --test または --force
+          fi
