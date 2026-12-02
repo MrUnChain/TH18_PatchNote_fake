@@ -32,7 +32,7 @@ RELEASE_DATE = dt.date(2025, 8, 17)  # コミックマーケット106 頒布日
 # 毎日実行しても「今日が投稿日でなければ何もしない」ので、状態ファイルは不要。
 START_DATE = dt.date(2026, 11, 27)
 INTERVAL_MIN = 1
-INTERVAL_MAX = 1
+INTERVAL_MAX = 28
 # 投稿日の並びを変えたいときはこの値（または環境変数 INTERVAL_SEED）を変える
 INTERVAL_SEED = os.environ.get("INTERVAL_SEED", "kinjoukyou")
 
@@ -40,19 +40,25 @@ INTERVAL_SEED = os.environ.get("INTERVAL_SEED", "kinjoukyou")
 
 PLAYERS = ["博麗霊夢", "霧雨魔理沙"]
 
-NEW＿PLAYERS = ["十六夜咲夜","魂魄妖夢","鈴仙・優曇華院・イナバ","東風谷早苗","摩多羅隠岐奈","射命丸文","チルノ","九十九弁々","宇佐見菫子","渡里ニナ","魅魔","玄爺","前鬼と後鬼","蟒蛇","魔理沙に化けた狸","嫦娥","マルチバースの岩傘","ヤマネ","邪龍","三妖精ハウスを単身で占領したツチノコ","火焔猫燐","物部布都","寅丸星","クラウンピース","レジギガス","ホフゴブリン","チュパカブラ","スティーブ・ロジャース","太田順也"]
-
-# COMMENT = ["ただ怒りに燃える","地獄からの使者","超能力女子高生","射命丸文",]
-
 STONES = [
     "スカーレットデビル", "クリーチャーレッド", "イエローサブタレニアン",
     "インペリシャブルムーン", "ビーストハードネス", "シントイズムウィンド",
     "ブルーシーズン", "コモン魔石",
 ]
 
-BOSSES = ["ユイマン・浅間", "道神馴子", "塵塚ウバメ", "綿月豊姫", "磐永阿梨夜", "渡里ニナ", "封獣チミ"]
+# ステージとボスの対応。{st} と {b} が同じ文に出るときは、必ずこの組み合わせになる。
+STAGE_BOSS = {
+    "Stage1": "塵塚ウバメ",
+    "Stage2": "封獣チミ",
+    "Stage3": "道神馴子",
+    "Stage4": "ユイマン・浅間",
+    "Stage5": "綿月豊姫",
+    "Stage6": "磐永阿梨夜",
+    "Extra": "渡里ニナ",
+}
 
-STAGES = ["Stage1", "Stage2", "Stage3", "Stage4", "Stage5", "Stage6", "Extra"]
+STAGES = list(STAGE_BOSS)
+BOSSES = list(STAGE_BOSS.values())
 
 DIFFS = ["Easy", "Normal", "Hard", "Lunatic"]
 
@@ -122,7 +128,6 @@ BUGFIX = [
     "異変敵が画面上部に逃げたあと、{n}秒後に照れながら戻ってくる不具合を修正しました。",
     "スコアが{RAND}万点を超えると、桁が1つ増えて見える問題を修正しました（増えてはいません）。",
     "{s}の説明文に「たぶん」が{n2}回含まれていた問題を修正しました。",
-    "新たに自機として{np}を追加しました。"
 ]
 
 NEW = [
@@ -142,7 +147,7 @@ NEW = [
     "ミュージックルームに{b}のテーマ曲（{n2}倍速版）を追加しました。",
     "エンディング後に{b}のおまけ会話を追加しました。本編より長いです。",
     "{st}に隠しルートを追加しました。入口は{t}の裏です。",
-    "異変石の合成機能を追加しました。結果は毎回「{s}」になります。",
+    "異変石「{fake_stone}」と「{fake_stone2}」の合成機能を追加しました。結果は毎回「{s}」になります。",
 ]
 
 KNOWN = [
@@ -264,14 +269,16 @@ RAND_RE = re.compile(r"\{RAND\}")
 def fill(tpl: str, rng: random.Random) -> str:
     d1, d2 = rng.sample(DIFFS, 2)
     s1, s2 = rng.sample(STONES, 2)
-    b1, b2 = rng.sample(BOSSES, 2)
+    # ステージを先に決め、{b} はそのステージのボスにする（{b2} はそれ以外のボス）
+    st = rng.choice(STAGES)
+    b1 = STAGE_BOSS[st]
+    b2 = rng.choice([b for b in BOSSES if b != b1])
     t1, t2 = rng.sample(THINGS, 2)
     text = tpl.format(
         p=rng.choice(PLAYERS),
-        np=rng.choice(NEW_PLAYERS),
         s=s1, s2=s2,
         b=b1, b2=b2,
-        st=rng.choice(STAGES),
+        st=st,
         d=d1, d2=d2,
         t=t1, t2=t2,
         v=rng.choice(FUNNY_VALUES),
